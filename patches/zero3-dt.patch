@@ -1,0 +1,123 @@
+--- a/arch/arm64/boot/dts/allwinner/sun50i-h618-orangepi-zero3.dts
++++ b/arch/arm64/boot/dts/allwinner/sun50i-h618-orangepi-zero3.dts
+@@ -5,6 +5,8 @@
+ 
+ /dts-v1/;
+ 
++#include <dt-bindings/leds/common.h>
++
+ #include "sun50i-h616-orangepi-zero.dtsi"
+ #include "sun50i-h616-cpu-opp.dtsi"
+ 
+@@ -103,3 +105,111 @@
+ 	vcc-ph-supply = <&reg_dldo1>;
+ 	vcc-pi-supply = <&reg_dldo1>;
+ };
++
++/*
++ * WiFi/BT (uwe5622) nodes taken from the vendor 6.1 device tree: the
++ * upstream Zero3 DTS does not describe the SDIO WiFi slot nor its
++ * supplies.
++ */
++&{/} {
++	reg_vcc33_wifi: vcc33-wifi {
++		compatible = "regulator-fixed";
++		regulator-name = "vcc33-wifi";
++		regulator-min-microvolt = <3300000>;
++		regulator-max-microvolt = <3300000>;
++		regulator-always-on;
++		vin-supply = <&reg_vcc5v>;
++	};
++
++	reg_vcc_wifi_io: vcc-wifi-io {
++		compatible = "regulator-fixed";
++		regulator-name = "vcc-wifi-io";
++		regulator-min-microvolt = <1800000>;
++		regulator-max-microvolt = <1800000>;
++		regulator-always-on;
++		vin-supply = <&reg_vcc33_wifi>;
++	};
++
++	wifi_pwrseq: wifi-pwrseq {
++		compatible = "mmc-pwrseq-simple";
++		clocks = <&rtc 1>;
++		clock-names = "osc32k-out";
++		reset-gpios = <&pio 6 18 GPIO_ACTIVE_LOW>; /* PG18 */
++		post-power-on-delay-ms = <200>;
++	};
++};
++
++&mmc1 {
++	vmmc-supply = <&reg_vcc33_wifi>;
++	vqmmc-supply = <&reg_vcc_wifi_io>;
++	mmc-pwrseq = <&wifi_pwrseq>;
++	bus-width = <4>;
++	non-removable;
++	mmc-ddr-1_8v;
++	status = "okay";
++};
++
++/* Match the vendor board defaults: red on only as power indicator,
++ * green blinking as status, and keep the PHY PLL/sleep behaviour. */
++&{/leds/led-0} {
++	default-state = "off";
++};
++
++&{/leds/led-1} {
++	linux,default-trigger = "heartbeat";
++};
++
++/* MAC address manager (addr_mgt).  The vendor tree provides this node for
++ * the whole H616 family; hciattach_opi reads /sys/class/addr_mgt/addr_bt,
++ * and sprdwl_ng uses the same helper for its own address. */
++&{/} {
++	addr-mgt {
++		compatible = "allwinner,sunxi-addr_mgt";
++		type_addr_wifi = <0x2>;
++		type_addr_bt = <0x2>;
++		type_addr_eth = <0x2>;
++		status = "okay";
++	};
++};
++
++&ext_rgmii_phy {
++	motorcomm,keep-pll-enabled;
++	motorcomm,auto-sleep-disabled;
++
++	/* Drive the port LEDs through the generic PHY LED framework instead of
++	 * a vendor specific register blob: the driver exposes
++	 * led_hw_control_set() and the netdev trigger feeds it the link and
++	 * activity rules. */
++	leds {
++		#address-cells = <1>;
++		#size-cells = <0>;
++
++		led@0 {
++			reg = <0>;
++			function = LED_FUNCTION_LAN;
++			color = <LED_COLOR_ID_GREEN>;
++			linux,default-trigger = "netdev";
++		};
++
++		led@1 {
++			reg = <1>;
++			function = LED_FUNCTION_ACTIVITY;
++			color = <LED_COLOR_ID_YELLOW>;
++			linux,default-trigger = "netdev";
++		};
++
++		led@2 {
++			reg = <2>;
++			function = LED_FUNCTION_LAN;
++			function-enumerator = <2>;
++			color = <LED_COLOR_ID_YELLOW>;
++			linux,default-trigger = "netdev";
++		};
++	};
++};
++
++&reg_usb1_vbus {
++	/* U-Boot leaves PC16 low, so the kernel must drive the load switch
++	 * itself; keep it on permanently once enabled. */
++	regulator-always-on;
++};
