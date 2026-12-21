@@ -34,7 +34,7 @@
 
 ## 常见坑
 
-- 旧快照 `uwe5622/board/zero3-dt.patch`（6.18 时代，缺 VPU 覆盖）属于拆分前工作区，已不在本仓库范围；新补丁只在这里维护。
+- 拆分前工作区的旧补丁快照 `board/zero3-dt.patch`（6.18 时代，缺 VPU 覆盖）已不在本仓库范围；新补丁只在这里维护。
 - 旧冻结 dts 曾因基于旧快照缺少 `sram@1a00000`/`timer@3009000`/`h618` 新节点等；重新生成时必须基于最新上游 + 当前补丁。
 - 冻结 dts 生成：打补丁后的 7.4 dts 用 `cpp -P` 展开（去注释/行标记、十进制数字），加固定注释头；再与内核树 `make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- allwinner/sun50i-h618-orangepi-zero3.dtb` 产物比对字节一致。
 - `dtc` 编译时的告警不要用 `2>/dev/null` 藏掉；先看 `dtc-warn.log` 的前几条。

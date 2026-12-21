@@ -15,6 +15,6 @@
 | D-008 | 2026-12-21 | 7.4 上游新增 | 7.4 `sun50i-h616.dtsi` 新增 `video-codec@1c0e000`、`sram@1a00000`、`timer@3009000` 等，冻结 dts 自动继承，无需板级追加节点 | 事实 | `README.md` 适用内核段；7.4 dtsi | active | — |
 | D-009 | 2026-12-21 | 以太网 PHY LED | YT8531 三路 LED 用主线 PHY LED 框架的 `leds` 子节点声明，不需要 motorcomm 内核补丁 | 决定 | `README.md` 补丁内容 4 | active | — |
 | D-010 | 2026-12-21 | 板级补丁内容 | 补丁补齐 WiFi/BT SDIO、`addr-mgt`、板载 LED 默认、YT8531 `keep-pll-enabled`/`auto-sleep-disabled`、USB VBUS `regulator-always-on` | 决定 | `README.md` 补丁内容 1~5 | active | — |
-| D-011 | 2026-12-21 | 旧补丁快照 | 工作区 `uwe5622/board/zero3-dt.patch` 是 6.18 时代快照，不含 7.4 VPU 覆盖，已不是维护入口 | 事实 | 两文件 diff；`../../uwe5622/docs/DECISIONS.md` U-002 | active | — |
+| D-011 | 2026-12-21 | 旧补丁快照 | 拆分前工作区的 `board/zero3-dt.patch` 是 6.18 时代快照，不含 7.4 VPU 覆盖，已不是维护入口 | 事实 | 两文件 diff；旧工作区文档台账 U-002 | active | — |
 | D-012 | 2026-12-21 | 已验证版本 | 6.18.0 / 7.2.13 / 7.4 已在板上启动并跑过 uwe5622 冒烟；其它 6.18.x / 7.x 未验证 | 事实 | `README.md` 适用内核段 | active | — |
 | D-013 | 2026-12-21 | 哈希自引用 | 文档不记“当前 HEAD 哈希 / 已推送状态”，只记内容 md5 与溯源用历史提交哈希；避免写文档的提交使自身哈希立即过期 | 决定 | `docs/RECORDING.md` §4；`docs/STATUS.md` 版本行 | active | — |
