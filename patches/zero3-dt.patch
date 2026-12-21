@@ -9,7 +9,7 @@
  #include "sun50i-h616-orangepi-zero.dtsi"
  #include "sun50i-h616-cpu-opp.dtsi"
  
-@@ -103,3 +105,111 @@
+@@ -103,3 +105,120 @@
  	vcc-ph-supply = <&reg_dldo1>;
  	vcc-pi-supply = <&reg_dldo1>;
  };
@@ -120,4 +120,13 @@
 +	/* U-Boot leaves PC16 low, so the kernel must drive the load switch
 +	 * itself; keep it on permanently once enabled. */
 +	regulator-always-on;
++};
++
++/*
++ * The H616 VPU IOMMU (sun50i-iommu) only translates 32-bit physical
++ * addresses, while 4 GB boards have DRAM above 4 GB.  Dropping the iommus
++ * reference makes cedrus use direct DMA with a 32-bit mask instead.
++ */
++&{/soc/video-codec@1c0e000} {
++	/delete-property/ iommus;
 +};

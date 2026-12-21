@@ -6,7 +6,7 @@ Orange Pi Zero 3（Allwinner H618）板级设备树。
 
 | 文件 | 说明 |
 |---|---|
-| `patches/zero3-dt.patch` | **维护入口**。相对主线 dts 的纯追加补丁：0 行删除、96 行新增、2 个 hunk |
+| `patches/zero3-dt.patch` | **维护入口**。相对主线 dts 的纯追加补丁：0 行删除、119 行新增、2 个 hunk |
 | `sun50i-h618-orangepi-zero3-neo.dts` | 完整版：主线 dts 应用补丁后的结果，并已展开所有 `#include`，自包含单文件，内容已冻结 |
 
 基线文件是各内核树里的上游版本：
@@ -14,8 +14,19 @@ Orange Pi Zero 3（Allwinner H618）板级设备树。
 
 ## 适用内核
 
-- 实测（编译后在板上跑过冒烟）：`6.18.0`（LTS）、`7.2.13`
-- `patch --dry-run` 仅在这两个版本的原始源码上验证无 fuzz；两个版本的上游 dts 本身完全一致
+- 实测（编译后在板上跑过冒烟）：`6.18.0`（LTS）、`7.2.13`、`7.4`
+- `7.4`：`patch --dry-run` 无 fuzz，编译出的 dtb 已在板上启动并跑过 uwe5622 冒烟；
+  VPU 解码 H.264 / HEVC / MPEG-2 实测通过（不开 `iommu.passthrough`，GStreamer `v4l2sl*dec` 无头解码）
+- 三个版本的上游 `sun50i-h618-orangepi-zero3.dts` 本身完全一致
+- `7.4` 在 `sun50i-h616.dtsi` 中新增了 `video-codec@1c0e000`（H616/H618 视频引擎 / VPU 节点），
+  冻结版 `sun50i-h618-orangepi-zero3-neo.dts` 已按 7.4 上游重新展开，自动包含该节点
+  （以及 7.2.13 之后 h616 dtsi 的其余新增节点，如 `sram@1a00000`、`timer@3009000` 等）
+- **7.4 VPU 在 4GB 板上的 IOMMU 问题**：7.4 上游该节点带 `iommus = <&iommu 3>, <&iommu 2>`，
+  但 `sun50i-iommu` 只能映射 32 位物理地址，而 4GB 内存板上有约 0.9GB 物理地址在 4GB 以上，
+  cedrus 的 DMA 分配落到高地址时会失败（`dma alloc of size ... failed`、
+  `attempt to map address beyond 4GB`）。本补丁末尾用
+  `&{/soc/video-codec@1c0e000} { /delete-property/ iommus; };` 去掉该引用，让 cedrus 走 32 位
+  direct DMA（只影响 VPU，4GB 内存仍可全部使用），无需 `mem=3G` 或全局 `iommu.passthrough=1`
 - 其他 6.18.x / 7.x 版本**未验证**。补丁只在文件开头加一行 `#include`、末尾追加节点，上游该文件没有结构性改动时通常可以直接套用，但需自行编译验证。
 
 ## 补丁内容
@@ -33,13 +44,16 @@ Orange Pi Zero 3（Allwinner H618）板级设备树。
    - 三路 PHY LED 用主线 PHY LED 框架的 `leds` 子节点声明，**不需要内核补丁**
 5. **USB**
    - `reg_usb1_vbus` 加 `regulator-always-on`，否则 U-Boot 留下的低电平会让 USB 口没电
+6. **7.4 VPU IOMMU 规避**
+   - 去掉 `video-codec@1c0e000` 的 `iommus` 属性，避免 4GB 板上 `sun50i-iommu` 无法映射 >4GB 物理地址导致 cedrus DMA 分配失败
+   - 如果后续内核修复了该 IOMMU 的 32 位物理地址限制，可以删掉这条覆盖
 
 ## 用法
 
 ### 方式一：打补丁（推荐）
 
 ```sh
-cd linux-6.18.0                  # 或 linux-7.2.13
+cd linux-6.18.0                  # 或 linux-7.2.13 / linux-7.4
 patch -p1 < /path/to/patches/zero3-dt.patch
 make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
      allwinner/sun50i-h618-orangepi-zero3.dtb
@@ -74,4 +88,4 @@ dtc -I dts -O dtb -o sun50i-h618-orangepi-zero3-neo.dtb \
 ## 维护约定
 
 - 日常改动只改 `patches/zero3-dt.patch`。
-- `sun50i-h618-orangepi-zero3-neo.dts` 已冻结：与当前补丁逐字节对应，此后不再跟随上游或补丁自动更新；只有补丁内容发生变化时才手工重新生成一次完整版。
+- `sun50i-h618-orangepi-zero3-neo.dts` 已冻结（当前快照基于 7.4 上游展开）：与当前补丁逐字节对应，此后不再跟随上游或补丁自动更新；只有补丁内容发生变化时才手工重新生成一次完整版。

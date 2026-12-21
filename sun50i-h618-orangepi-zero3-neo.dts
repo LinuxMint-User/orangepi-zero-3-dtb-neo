@@ -9,17 +9,6 @@
  * Frozen artifact: do not edit by hand. Change patches/zero3-dt.patch and
  * regenerate if a modification is needed.
  */
-// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
-/*
- * Orange Pi Zero 3 (Allwinner H618) board DTS, with C includes preprocessed.
- *
- * Generated from the mainline dts/dtsi set plus patches/zero3-dt.patch.
- * Copyright of the included SoC and board definitions remains with the
- * original authors (Arm Ltd. and the Linux sunxi contributors).
- *
- * Frozen artifact: do not edit by hand. Change patches/zero3-dt.patch and
- * regenerate if a modification is needed.
- */
 /dts-v1/;
 / {
  interrupt-parent = <&gic>;
@@ -164,18 +153,45 @@
    clock-names = "bus", "mod", "ram", "trng";
    resets = <&ccu 4>;
   };
+  video-codec@1c0e000 {
+   compatible = "allwinner,sun50i-h616-video-engine";
+   reg = <0x01c0e000 0x2000>;
+   clocks = <&ccu 41>, <&ccu 40>,
+     <&ccu 51>;
+   clock-names = "ahb", "mod", "ram";
+   resets = <&ccu 5>;
+   interrupts = <0 93 4>;
+   iommus = <&iommu 3>, <&iommu 2>;
+   allwinner,sram = <&ve_sram 1>, <&sram_c 1>;
+  };
   syscon: syscon@3000000 {
    compatible = "allwinner,sun50i-h616-system-control";
    reg = <0x03000000 0x1000>;
    #address-cells = <1>;
    #size-cells = <1>;
    ranges;
-   sram_c: sram@28000 {
+   sram@28000 {
     compatible = "mmio-sram";
     reg = <0x00028000 0x30000>;
     #address-cells = <1>;
     #size-cells = <1>;
     ranges = <0 0x00028000 0x30000>;
+    sram_c: sram-section@0 {
+     compatible = "allwinner,sun50i-h616-sram-c",
+           "allwinner,sun50i-a64-sram-c";
+     reg = <0x00000 0x30000>;
+    };
+   };
+   sram@1a00000 {
+    compatible = "mmio-sram";
+    reg = <0x01a00000 0x200000>;
+    #address-cells = <1>;
+    #size-cells = <1>;
+    ranges = <0 0x01a00000 0x200000>;
+    ve_sram: sram-section@0 {
+     compatible = "allwinner,sun50i-h616-ve-sram";
+     reg = <0x000000 0x200000>;
+    };
    };
   };
   ccu: clock@3001000 {
@@ -209,6 +225,23 @@
    cpu_speed_grade: cpu-speed-grade@0 {
     reg = <0x0 2>;
    };
+  };
+  timer0: timer@3009000 {
+   compatible = "allwinner,sun50i-h616-timer",
+         "allwinner,sun8i-a23-timer";
+   reg = <0x03009000 0xa0>;
+   interrupts = <0 48 4>,
+         <0 49 4>;
+   clocks = <&osc24M>;
+  };
+  hstimer@3005000 {
+   compatible = "allwinner,sun50i-h616-hstimer",
+         "allwinner,sun20i-d1-hstimer";
+   reg = <0x03005000 0x1000>;
+   interrupts = <0 45 4>,
+         <0 46 4>;
+   clocks = <&ccu 43>;
+   resets = <&ccu 7>;
   };
   watchdog: watchdog@30090a0 {
    compatible = "allwinner,sun50i-h616-wdt",
@@ -278,6 +311,37 @@
     bias-pull-up;
    };
    /omit-if-no-ref/
+   nand_pins: nand-pins {
+    pins = "PC0", "PC1", "PC2", "PC5", "PC8", "PC9",
+           "PC10", "PC11", "PC12", "PC13", "PC14",
+           "PC15", "PC16";
+    function = "nand0";
+   };
+   /omit-if-no-ref/
+   nand_cs0_pin: nand-cs0-pin {
+    pins = "PC4";
+    function = "nand0";
+    bias-pull-up;
+   };
+   /omit-if-no-ref/
+   nand_cs1_pin: nand-cs1-pin {
+    pins = "PC3";
+    function = "nand0";
+    bias-pull-up;
+   };
+   /omit-if-no-ref/
+   nand_rb0_pin: nand-rb0-pin {
+    pins = "PC6";
+    function = "nand0";
+    bias-pull-up;
+   };
+   /omit-if-no-ref/
+   nand_rb1_pin: nand-rb1-pin {
+    pins = "PC7";
+    function = "nand0";
+    bias-pull-up;
+   };
+   /omit-if-no-ref/
    spi0_pins: spi0-pins {
     pins = "PC0", "PC2", "PC4";
     function = "spi0";
@@ -338,6 +402,21 @@
    clocks = <&ccu 48>;
    resets = <&ccu 11>;
    #iommu-cells = <1>;
+  };
+  nfc: nand-controller@4011000 {
+   compatible = "allwinner,sun50i-h616-nand-controller";
+   reg = <0x04011000 0x1000>;
+   interrupts = <0 34 4>;
+   clocks = <&ccu 59>, <&ccu 57>,
+     <&ccu 58>, <&ccu 54>;
+   clock-names = "ahb", "mod", "ecc", "mbus";
+   resets = <&ccu 13>;
+   reset-names = "ahb";
+   dmas = <&dma 10>;
+   dma-names = "rxtx";
+   #address-cells = <1>;
+   #size-cells = <0>;
+   status = "disabled";
   };
   mmc0: mmc@4020000 {
    compatible = "allwinner,sun50i-h616-mmc",
@@ -1309,4 +1388,7 @@
 };
 &reg_usb1_vbus {
  regulator-always-on;
+};
+&{/soc/video-codec@1c0e000} {
+ /delete-property/ iommus;
 };
