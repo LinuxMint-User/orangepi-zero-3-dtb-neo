@@ -19,7 +19,8 @@
 # 在内核树根目录（7.4 树在 ~/.cache/uwe5622-build/linux-7.4）
 patch -p1 --dry-run < <repo>/patches/zero3-dt.patch
 patch -p1 < <repo>/patches/zero3-dt.patch
-make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- -j10 allwinner/sun50i-h618-orangepi-zero3.dtb
+JOBS=$(( $(nproc) - 2 )); [ "$JOBS" -lt 1 ] && JOBS=1
+make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- -j"$JOBS" allwinner/sun50i-h618-orangepi-zero3.dtb
 md5sum arch/arm64/boot/dts/allwinner/sun50i-h618-orangepi-zero3.dtb
 
 # 本地补丁统计（应显示 119 0）

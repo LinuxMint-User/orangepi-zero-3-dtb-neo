@@ -30,7 +30,7 @@
 - 7.4 VPU 的 `iommus` 覆盖只删 `video-codec@1c0e000` 的 `iommus` 属性，不关闭 VPU 节点；不要长期改用 `mem=3G` 或全局 `iommu.passthrough=1`。
 - 不把 7.4 VPU 的 IOMMU 规避当作通用 6.18/7.2.13 行为；其它内核版本未验证时明确写“未验证”。
 - 结论/验证状态按 `docs/RECORDING.md` 记录；未经实机确认只写“已改，待验证”。
-- 编译 dtb 使用无空格内核树（`~/.cache/uwe5622-build/linux-7.4`），并发不超过 `-j10`。
+- 编译 dtb 使用无空格内核树（`~/.cache/uwe5622-build/linux-7.4`），并发取 `nproc - 2`（至少 1），留 2 个核心给其他进程。
 
 ## 常见坑
 
