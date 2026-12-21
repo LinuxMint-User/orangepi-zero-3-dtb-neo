@@ -1,11 +1,11 @@
 # 当前状态（orangepi-zero-3-dtb-neo）
 
-> 最后更新：2026-12-21 21:15 CST (+0800)（改本页前用 `date` 核对）。
+> 最后更新：2026-12-21 21:41 CST (+0800)（改本页前用 `date` 核对）。
 > 现行结论以 [`DECISIONS.md`](DECISIONS.md) 的 `active` 行为准；本页只做索引。
 
 ## 分支 / 版本
 
-- 仓库：`LinuxMint-User/orangepi-zero-3-dtb-neo`，分支 `main`，当前 `f206270`（已推送）。
+- 仓库：`LinuxMint-User/orangepi-zero-3-dtb-neo`，分支 `main`；当前 HEAD 与推送状态不写入文档，以 `git log -1` / `git status -sb` 为准。
 - 维护入口：`patches/zero3-dt.patch`（相对上游 `sun50i-h618-orangepi-zero3.dts` 纯追加：119 行新增、0 行删除、2 个 hunk，md5 `5d13ccc7188746e978bb7e63d41fe68a`）。
 - 冻结版：`sun50i-h618-orangepi-zero3-neo.dts`（md5 `43721f328bbb93e6b213199ab9378ccd`）；与用 7.4 树内 dts 构建的 dtb 字节一致，dtb md5 `6ccc9868d7f94fd8c56833eb710e1d54`。
 - 已验证内核：`6.18.0`、`7.2.13`、`7.4`；三个版本上游 `zero3.dts` 完全相同，`7.4` `patch --dry-run` 无 fuzz。
