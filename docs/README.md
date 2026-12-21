@@ -1,0 +1,31 @@
+# 文档索引（orangepi-zero-3-dtb-neo）
+
+> 最后更新：2026-12-21 21:15 CST (+0800)。
+> 权威顺序：`STATUS.md` → `DECISIONS.md` 的 `active` 行 → 其他文档。
+
+## 现行
+
+| 文件 | 用途 |
+|---|---|
+| [`STATUS.md`](STATUS.md) | 当前事实、版本、里程碑、下一步 |
+| [`DECISIONS.md`](DECISIONS.md) | 结论台账；推翻旧结论只改状态 |
+| [`RECORDING.md`](RECORDING.md) | 记录规范 |
+| [`PIPELINE.md`](PIPELINE.md) | 补丁/冻结构建/交付校验固定命令 |
+| [`journal/`](journal/README.md) | 按月过程记录（非权威） |
+
+## 参考
+
+| 路径 | 用途 |
+|---|---|
+| [`../README.md`](../README.md) | 补丁内容、适用内核、用法与上游差异说明 |
+| [`../patches/README.md`](../patches/README.md) | 补丁维护规则与文件说明 |
+
+## 过程与历史
+
+| 路径 | 用途 |
+|---|---|
+| [`../../uwe5622/board/zero3-dt.patch`](../../uwe5622/board/zero3-dt.patch) | 工作区旧补丁快照（非维护入口） |
+
+## 总索引
+
+- 上级总索引：[`../../docs/README.md`](../../docs/README.md)

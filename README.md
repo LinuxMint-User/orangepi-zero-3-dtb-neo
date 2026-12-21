@@ -1,5 +1,7 @@
 # orangepi-zero-3-dtb-neo
 
+> 工作规则见 [`AGENTS.md`](AGENTS.md)；文档索引见 [`docs/README.md`](docs/README.md)；现行状态见 [`docs/STATUS.md`](docs/STATUS.md)。
+
 Orange Pi Zero 3（Allwinner H618）板级设备树。
 
 ## 文件
