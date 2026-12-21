@@ -21,7 +21,7 @@
 | 危险：板子实机 | 装新 dtb、改 `/boot/dtbs`、改 `/boot/extlinux/extlinux.conf`、板子 `sudo`/`reboot`、刷写 TF 卡 | 用户执行或先问 |
 | 危险：外部与不可逆 | `git push`、删除 `patches/zero3-dt.patch` 或冻结 dts、覆盖已发布 tag | 用户执行或先问 |
 | 危险：依赖与外网 | 下载内核源码、安装 dtc/cpp/工具链 | 用户执行或先问 |
-| 安全：仓库内与本地构建 | 读文件、改仓库内文档/补丁、用已有 `~/.cache/uwe5622-build/linux-7.4` 编译 dtb、本地校验、本地 git commit、追加 journal、`/tmp` 临时文件并清理 | AI 可直接执行并报告 |
+| 安全：仓库内与本地构建 | 读文件、改仓库内文档/补丁、用本机已有的 7.4 内核树编译 dtb、本地校验、本地 git commit、追加 journal、`/tmp` 临时文件并清理 | AI 可直接执行并报告 |
 
 ## 硬规则
 
@@ -30,7 +30,7 @@
 - 7.4 VPU 的 `iommus` 覆盖只删 `video-codec@1c0e000` 的 `iommus` 属性，不关闭 VPU 节点；不要长期改用 `mem=3G` 或全局 `iommu.passthrough=1`。
 - 不把 7.4 VPU 的 IOMMU 规避当作通用 6.18/7.2.13 行为；其它内核版本未验证时明确写“未验证”。
 - 结论/验证状态按 `docs/RECORDING.md` 记录；未经实机确认只写“已改，待验证”。
-- 编译 dtb 使用无空格内核树（`~/.cache/uwe5622-build/linux-7.4`），并发取 `nproc - 2`（至少 1），留 2 个核心给其他进程。
+- 编译 dtb 使用本机无空格 7.4 内核树（具体路径以本机为准、不写死在文档里），并发取 `nproc - 2`（至少 1），留 2 个核心给其他进程。
 
 ## 常见坑
 

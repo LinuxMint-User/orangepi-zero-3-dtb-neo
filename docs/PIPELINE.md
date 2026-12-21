@@ -16,7 +16,7 @@
 ## 固定命令
 
 ```bash
-# 在内核树根目录（7.4 树在 ~/.cache/uwe5622-build/linux-7.4）
+# 在内核树根目录（先 cd 到本机 7.4 内核树，路径不入库）
 patch -p1 --dry-run < <repo>/patches/zero3-dt.patch
 patch -p1 < <repo>/patches/zero3-dt.patch
 JOBS=$(( $(nproc) - 2 )); [ "$JOBS" -lt 1 ] && JOBS=1
