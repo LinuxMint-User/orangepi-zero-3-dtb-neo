@@ -26,6 +26,7 @@
 |---|---|
 | [`../../uwe5622/board/zero3-dt.patch`](../../uwe5622/board/zero3-dt.patch) | 工作区旧补丁快照（非维护入口） |
 
-## 总索引
+## 项目入口
 
-- 上级总索引：[`../../docs/README.md`](../../docs/README.md)
+- 根目录说明：[`../README.md`](../README.md)
+- 工作规则：[`../AGENTS.md`](../AGENTS.md)

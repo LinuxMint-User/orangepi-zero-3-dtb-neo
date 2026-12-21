@@ -1,6 +1,6 @@
 # AGENTS.md（orangepi-zero-3-dtb-neo）
 
-> 本文件只规定“怎么在这个仓库里工作”。总规则见上级 `../AGENTS.md`；背景见 `README.md` 与 `docs/STATUS.md`。
+> 本文件规定“怎么在本仓库里工作”；背景见 `README.md` 与 `docs/STATUS.md`，记录规范见 `docs/RECORDING.md`。
 
 ## 新会话第一步（不要跳过）
 
