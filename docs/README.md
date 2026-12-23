@@ -17,7 +17,8 @@
 
 | 路径 | 用途 |
 |---|---|
-| [`../README.md`](../README.md) | 补丁内容、适用内核、用法与上游差异说明 |
+| [`../README.md`](../README.md) | 补丁内容、适用内核、用法与上游差异说明（中文） |
+| [`../README.en.md`](../README.en.md) | 同上，英文版 |
 | [`../patches/README.md`](../patches/README.md) | 补丁维护规则与文件说明 |
 
 ## 过程与历史
