@@ -37,6 +37,7 @@ Orange Pi Zero 3（Allwinner H618）板级设备树，面向主线内核 6.18 / 
   `patches/optional/zero3-vpu-iommu-7.4.patch` 用
   `&{/soc/video-codec@1c0e000} { /delete-property/ iommus; };` 去掉该引用，让 cedrus 走 32 位
   direct DMA（只影响 VPU，4GB 内存仍可全部使用），无需 `mem=3G` 或全局 `iommu.passthrough=1`
+- **冻结 dts 可在低版本内核复用**：`sun50i-h618-orangepi-zero3-neo.dts` 固定按 7.4 上游展开，含 7.4 才有的 `video-codec@1c0e000` 等节点；6.18 / 7.2.13 / 7.3.10 内核没有对应驱动时会忽略未知节点。7.3.10 曾直接复用 7.4 冻结 dtb 跑通 uwe5622 驱动冒烟（2026-12-22，驱动侧记录）；本仓库 7.3.10 上板验证用的是基础补丁重编的 dtb（md5 `3e95ea67…`）。6.18 / 7.2.13 复用 7.4 冻结 dts 未单独验证；正式使用仍建议按对应内核源码套基础补丁重新生成。
 - 其他 6.18.x / 7.x 版本**未验证**。基础补丁只在文件开头加一行 `#include`、末尾追加节点，上游该文件没有结构性改动时通常可以直接套用，但需自行编译验证。
 
 ## 补丁内容
@@ -103,4 +104,4 @@ dtc -I dts -O dtb -o sun50i-h618-orangepi-zero3-neo.dtb \
 ## 维护约定
 
 - 日常改动只改 `patches/zero3-dt.patch`（基础）或 `patches/optional/zero3-vpu-iommu-7.4.patch`（仅 7.4 VPU 覆盖）。
-- `sun50i-h618-orangepi-zero3-neo.dts` 已冻结（当前快照基于 7.4 上游展开）：与「基础 + 可选」补丁逐字节对应，此后不再跟随上游或补丁自动更新；只有补丁内容发生变化时才手工重新生成一次完整版。
+- 冻结含义：`sun50i-h618-orangepi-zero3-neo.dts` 是固定快照（当前 = 7.4 上游 + 基础 + 可选补丁展开，md5 见 `docs/STATUS.md`），不随上游升级或补丁编辑自动变化，日常不手改；它本质仍是补丁作用于上游的展开产物，若补丁变更需要同步，必须按 `docs/PIPELINE.md` 显式重新生成并校验/记录，旧快照保留在 git 历史中。
