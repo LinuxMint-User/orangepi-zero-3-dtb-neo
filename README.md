@@ -21,7 +21,7 @@ Orange Pi Zero 3（Allwinner H618）板级设备树。
 - `7.3.10`（LTS）：上游 `sun50i-h618-orangepi-zero3.dts` 与上面三个版本完全一致；`sun50i-h616.dtsi` 相对 7.4 仅少 `video-codec@1c0e000` 节点。
   基础补丁 `patch --dry-run` 无 fuzz，编译 dtb 成功（md5 `3e95ea67a2c6d553b97b54b070b91f32`，不含 VPU 节点）；
   7.3.10 没有 H616 VPU 节点/驱动，不需要也不能打 optional VPU 补丁（会报找不到 `/soc/video-codec@1c0e000`）。
-  2026-12-23 该 dtb 已在板子上启动验证通过：无 video-codec/显示节点，`addr-mgt`、WiFi 节点、LED、网络正常，uwe5622-ng 4 模块加载且 smoke 通过（dmesg 仅 panfrost -110 与树外模块 taint）
+  2026-12-23 该 dtb 已在板子上启动验证通过：无 video-codec/显示节点，`addr-mgt`、WiFi 节点、LED、网络正常，uwe5622-ng 4 模块加载且 smoke 通过（dmesg 仅 panfrost -110 与树外模块 taint；`panfrost -110` 系内核未开 `CONFIG_SUN50I_H6_PRCM_PPU`，开启后已正常 probe，见 D-019）
 - `7.4`：基础补丁 `patch --dry-run` 无 fuzz，编译出的 dtb 已在板上启动并跑过 uwe5622 冒烟；
   VPU 解码 H.264 / HEVC / MPEG-2 实测通过（不开 `iommu.passthrough`，GStreamer `v4l2sl*dec` 无头解码）
 - 6.18 / 7.2.13 / 7.3.10 / 7.4 四个版本的上游 `sun50i-h618-orangepi-zero3.dts` 本身完全一致
@@ -93,6 +93,7 @@ dtc -I dts -O dtb -o sun50i-h618-orangepi-zero3-neo.dtb \
 
 ## 注意
 
+- **GPU 需要内核配置**：7.3.10 / 7.4 内核需开启 `CONFIG_SUN50I_H6_PRCM_PPU=y`，否则 GPU 节点依赖的 `prcm_ppu` 电源域缺失，`panfrost` 会 deferred probe 超时 `-110`。开启后（7.3.10 已验证，重编 Image md5 `08765823…`）`panfrost` 可正常 probe 出 `mali-g31` 并生成 `/dev/dri/card0`、`renderD128`；该配置不在本仓库维护，且 `card0` 只是 GPU DRM 节点，不提供 HDMI 显示输出（显示缺口见 D-016）。
 - `addr-mgt` 使用 `allwinner,sunxi-addr_mgt`，上游没有对应 binding，这个节点不能单独投稿上游。
 - WiFi 节点同理，要等 uwe5622 进入上游才有意义。
 - 其余部分（PHY LED、USB、板载 LED、`&mmc1`）用到的属性都已在现有 binding 内。

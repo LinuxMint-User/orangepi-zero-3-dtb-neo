@@ -23,3 +23,5 @@
 | D-016 | 2026-12-23 | HDMI/显示缺口 | 7.3.10/7.4 上游 `h616.dtsi` 无显示节点，7.4 内核缺 H616 HDMI PHY 支持；旧 6.1 厂商镜像有完整显示；无画面为上游支持缺口，非本补丁问题 | 事实 | 板子 `/sys/class/drm` 为空；7.4 源码核对；厂商镜像反编译（2026-12-21） | active | — |
 | D-017 | 2026-12-23 | 7.3.10 DT 复用 | 2026-12-22 驱动侧在 7.3.10 内核复用 7.4 冻结 dtb，WiFi/BT 冒烟通过；7.3 专用 dtb 尚未上板验证 | 事实 | 用户转述 uwe5622-ng 侧 2026-12-22 结论 | superseded | D-018 |
 | D-018 | 2026-12-23 | 7.3.10 上板验证 | 7.3.10 + 基础补丁 dtb（md5 `3e95ea67…`）上板启动通过：无 video-codec/显示节点；addr-mgt、WiFi 节点、LED、网络、4 模块正常；dmesg 仅 panfrost -110 与树外模块 taint | 事实 | 板子 SSH 检查（2026-12-23）；uwe5622-ng smoke 通过 | active | D-017 |
+| D-019 | 2026-12-23 | 7.3.10 GPU 探测 | 7.3.10/7.4 `.config` 未开 `CONFIG_SUN50I_H6_PRCM_PPU`，GPU 依赖的 `prcm_ppu` 电源域缺失致 panfrost deferred 超时 -110；开启后重编 7.3.10 Image（md5 `08765823…`）panfrost 1.7.0 成功 probe mali-g31，生成 `card0`/`renderD128` | 事实 | 7.3.10 Kconfig/`.config`；板子 dmesg 与 `/dev/dri`（2026-12-23）；上游 `zero3.dtsi` 已 `&gpu status=okay` | active | — |
+| D-020 | 2026-12-23 | GPU 修复归属 | GPU 阻塞是内核配置/重编问题，非 DT 补丁；`CONFIG_SUN50I_H6_PRCM_PPU=y` 与重编 Image 保留在内核构建树，不入本仓库；`card0` 仅为 GPU DRM 节点，不提供 HDMI 显示输出（显示缺口仍见 D-016） | 决定 | 2026-12-23 内核构建与板子验证；`docs/STATUS.md` | active | — |

@@ -1,6 +1,6 @@
 # 当前状态（orangepi-zero-3-dtb-neo）
 
-> 最后更新：2026-12-23 13:20 CST (+0800)（改本页前用 `date` 核对）。
+> 最后更新：2026-12-23 13:34 CST (+0800)（改本页前用 `date` 核对）。
 > 现行结论以 [`DECISIONS.md`](DECISIONS.md) 的 `active` 行为准；本页只做索引。
 
 ## 分支 / 版本
@@ -11,7 +11,7 @@
 - 冻结版：`sun50i-h618-orangepi-zero3-neo.dts`（md5 `43721f328bbb93e6b213199ab9378ccd`）= 7.4 上游 + 基础 + 可选；与 7.4 树内构建的 dtb 字节一致，dtb md5 `6ccc9868d7f94fd8c56833eb710e1d54`。
 - 已验证内核：
   - `6.18.0`、`7.2.13`、`7.4`：上游 `zero3.dts` 完全相同；7.4 `patch --dry-run` 无 fuzz，板级冒烟与 VPU 硬解通过。
-  - `7.3.10`（LTS）：上游 `zero3.dts` 与上述一致，`h616.dtsi` 相对 7.4 仅少 `video-codec@1c0e000`；基础补丁编出的 dtb（md5 `3e95ea67a2c6d553b97b54b070b91f32`）2026-12-23 上板启动验证通过：无 video-codec/显示节点；`addr-mgt`、WiFi 节点、LED、网络正常，uwe5622-ng 4 模块加载且 smoke 通过；dmesg 无崩溃（仅 panfrost probe -110 与树外模块签名 taint）。
+  - `7.3.10`（LTS）：上游 `zero3.dts` 与上述一致，`h616.dtsi` 相对 7.4 仅少 `video-codec@1c0e000`；基础补丁编出的 dtb（md5 `3e95ea67a2c6d553b97b54b070b91f32`）2026-12-23 上板启动验证通过：无 video-codec/显示节点；`addr-mgt`、WiFi 节点、LED、网络正常，uwe5622-ng 4 模块加载且 smoke 通过；dmesg 无崩溃（仅 panfrost probe -110 与树外模块签名 taint；panfrost -110 为内核未开 `CONFIG_SUN50I_H6_PRCM_PPU`，开启后已正常 probe，见 D-019）。
 
 ## 里程碑
 
@@ -23,13 +23,15 @@
 | 文档规范化（本规范） | 完成（2026-12-21） |
 | 7.3.10 LTS 兼容：补丁拆分为基础 + optional VPU | 完成（2026-12-23） |
 | 7.3.10 基础补丁 dtb 上板验证 | 完成（2026-12-23） |
+| 7.3.10 GPU/panfrost 探测（开 `CONFIG_SUN50I_H6_PRCM_PPU`） | 完成（2026-12-23） |
 | 显示/HDMI 支持 | 缺口确认（2026-12-21），方案待决策 |
 
 ## 当前主线
 
 1. 7.4 板子：默认 IOMMU `Translated`、4GB 内存完整保留；H.264/HEVC/MPEG-2 各解出 10 帧（每份 1,228,800 B）。
-2. 7.3.10 LTS：基础补丁编出的 dtb 已上板验证通过；VPU/显示节点在 7.3.10 主线不存在；板子当前默认启动项为 7310（extlinux 备份 `extlinux.conf.pre-7.3base`）。
-3. 显示：7.3.10/7.4 上游 `h616.dtsi` 无显示节点，7.4 内核缺 H616 HDMI PHY 支持；旧厂商 6.1 镜像有完整显示。当前无画面是上游支持缺口，非本补丁引起。
+2. 7.3.10 LTS：基础补丁 dtb 已上板验证通过；板子当前默认 7310（extlinux 备份 `extlinux.conf.pre-7.3base`）；已开 `CONFIG_SUN50I_H6_PRCM_PPU=y` 重编 7.3.10 Image（md5 `08765823…`，旧版备份 `/boot/Image-7.3.10.pre-ppu`），panfrost 1.7.0 成功 probe `mali-g31`，`/dev/dri/card0`、`renderD128` 出现。
+3. 显示：7.3.10/7.4 上游 `h616.dtsi` 无显示节点，7.4 内核缺 H616 HDMI PHY 支持；旧厂商 6.1 镜像有完整显示。当前无画面是上游支持缺口，非本补丁引起；`card0` 只是 GPU DRM 节点，不代表 HDMI 输出。
+4. GPU：阻塞为内核配置未开 `CONFIG_SUN50I_H6_PRCM_PPU`，非 DT 问题；配置/Image 改动留内核构建树，不入本仓库（D-019、D-020）。
 
 ## 关键否证（勿重试）
 
