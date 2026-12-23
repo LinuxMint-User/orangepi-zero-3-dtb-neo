@@ -19,7 +19,7 @@ The baseline file is the upstream version in each kernel tree:
 
 ## Supported kernels
 
-- Tested (compiled, smoke-tested and booted on board): `6.18.0`, `7.2.13`, `7.3.10` (base-patch dtb), `7.4`
+- Tested (compiled, smoke-tested and booted on board): `6.18.0`, `7.2.13`, `7.3.10`, `7.4`
 - `7.3.10`: upstream `sun50i-h618-orangepi-zero3.dts` is identical to the three versions above; `sun50i-h616.dtsi` only lacks the `video-codec@1c0e000` node compared with 7.4.
   Base patch `patch --dry-run` applies without fuzz; dtb builds successfully (md5 `3e95ea67a2c6d553b97b54b070b91f32`, no VPU node);
   7.3.10 has no H616 VPU node/driver, so the optional VPU patch is neither needed nor applicable (it fails with missing `/soc/video-codec@1c0e000`).
