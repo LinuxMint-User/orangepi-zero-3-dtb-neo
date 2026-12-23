@@ -1,0 +1,15 @@
+--- a/arch/arm64/boot/dts/allwinner/sun50i-h618-orangepi-zero3.dts
++++ b/arch/arm64/boot/dts/allwinner/sun50i-h618-orangepi-zero3.dts
+@@ -213,3 +213,12 @@
+ 	 * itself; keep it on permanently once enabled. */
+ 	regulator-always-on;
+ };
++
++/*
++ * The H616 VPU IOMMU (sun50i-iommu) only translates 32-bit physical
++ * addresses, while 4 GB boards have DRAM above 4 GB.  Dropping the iommus
++ * reference makes cedrus use direct DMA with a 32-bit mask instead.
++ */
++&{/soc/video-codec@1c0e000} {
++	/delete-property/ iommus;
++};

@@ -5,7 +5,7 @@
 
 | ID | 日期 | 主题 | 结论 | 类型 | 证据 | 状态 | 取代 |
 |---|---|---|---|---|---|---|---|
-| D-001 | 2026-12-21 | 维护入口 | 以 `patches/zero3-dt.patch` 为唯一维护入口；相对上游 dts 纯追加（119+、0-、2 hunk） | 决定 | `README.md` 文件表；`git apply --numstat` | active | — |
+| D-001 | 2026-12-21 | 维护入口 | 以 `patches/zero3-dt.patch` 为唯一维护入口；相对上游 dts 纯追加（119+、0-、2 hunk） | 决定 | `README.md` 文件表；`git apply --numstat` | superseded | D-014 |
 | D-002 | 2026-12-21 | 冻结 dts | `sun50i-h618-orangepi-zero3-neo.dts` 由 7.4 上游 + 当前补丁 `cpp -P` 展开生成，与树内构建的 dtb 字节一致 | 事实 | commit `f206270`；冻结 dts md5 `43721f32…`；dtb md5 `6ccc9868…` | active | — |
 | D-003 | 2026-12-21 | 旧冻结快照 | 旧冻结 dts 基于 7.2.13 旧快照生成，缺 7.4 VPU `video-codec@1c0e000`、`sram@1a00000`、`timer` 等新节点，已过时 | 事实 | 7.4 重新生成比对记录（2026-12-21） | superseded | D-002 |
 | D-004 | 2026-12-21 | VPU IOMMU 规避 | 补丁末尾删除 `video-codec@1c0e000` 的 `iommus` 属性，让 cedrus 走 32 位 direct DMA；只影响 VPU，保留 4GB 内存与默认 IOMMU | 决定 | `README.md` 适用内核段；2026-12-21 板上验证 | active | — |
@@ -18,3 +18,7 @@
 | D-011 | 2026-12-21 | 旧补丁快照 | 拆分前工作区的 `board/zero3-dt.patch` 是 6.18 时代快照，不含 7.4 VPU 覆盖，已不是维护入口 | 事实 | 两文件 diff；旧工作区文档台账 U-002 | active | — |
 | D-012 | 2026-12-21 | 已验证版本 | 6.18.0 / 7.2.13 / 7.4 已在板上启动并跑过 uwe5622 冒烟；其它 6.18.x / 7.x 未验证 | 事实 | `README.md` 适用内核段 | active | — |
 | D-013 | 2026-12-21 | 哈希自引用 | 文档不记“当前 HEAD 哈希 / 已推送状态”，只记内容 md5 与溯源用历史提交哈希；避免写文档的提交使自身哈希立即过期 | 决定 | `docs/RECORDING.md` §4；`docs/STATUS.md` 版本行 | active | — |
+| D-014 | 2026-12-23 | 补丁拆分 | 基础板级补丁 `patches/zero3-dt.patch`（110+/0-/2 hunk）通用；7.4 VPU 去 `iommus` 拆为 `patches/optional/zero3-vpu-iommu-7.4.patch`（9+/0-/1 hunk），仅 7.4+ 在基础后应用 | 决定 | `README.md` 文件表/用法；`patches/README.md` | active | D-001 |
+| D-015 | 2026-12-23 | 7.3.10 差异 | 7.3.10 与 7.4 上游 `zero3.dts` 一致；`h616.dtsi` 仅少 `video-codec@1c0e000`；7.3.10 无 H616 VPU 驱动，基础补丁编译 dtb 成功（md5 `3e95ea67…`） | 事实 | 7.3.10/7.4 树 diff；7.3.10 dtb 编译（2026-12-23） | active | — |
+| D-016 | 2026-12-23 | HDMI/显示缺口 | 7.3.10/7.4 上游 `h616.dtsi` 无显示节点，7.4 内核缺 H616 HDMI PHY 支持；旧 6.1 厂商镜像有完整显示；无画面为上游支持缺口，非本补丁问题 | 事实 | 板子 `/sys/class/drm` 为空；7.4 源码核对；厂商镜像反编译（2026-12-21） | active | — |
+| D-017 | 2026-12-23 | 7.3.10 DT 复用 | 2026-12-22 驱动侧在 7.3.10 内核复用 7.4 冻结 dtb，WiFi/BT 冒烟通过；7.3 专用 dtb 尚未上板验证 | 事实 | 用户转述 uwe5622-ng 侧 2026-12-22 结论 | active | — |
