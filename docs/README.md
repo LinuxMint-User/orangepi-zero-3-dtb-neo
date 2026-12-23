@@ -1,6 +1,6 @@
 # 文档索引（orangepi-zero-3-dtb-neo）
 
-> 最后更新：2026-12-23 13:11 CST (+0800)。
+> 最后更新：2026-12-23 13:20 CST (+0800)。
 > 权威顺序：`STATUS.md` → `DECISIONS.md` 的 `active` 行 → 其他文档。
 
 ## 现行

@@ -21,7 +21,7 @@ Orange Pi Zero 3（Allwinner H618）板级设备树。
 - `7.3.10`（LTS）：上游 `sun50i-h618-orangepi-zero3.dts` 与上面三个版本完全一致；`sun50i-h616.dtsi` 相对 7.4 仅少 `video-codec@1c0e000` 节点。
   基础补丁 `patch --dry-run` 无 fuzz，编译 dtb 成功（md5 `3e95ea67a2c6d553b97b54b070b91f32`，不含 VPU 节点）；
   7.3.10 没有 H616 VPU 节点/驱动，不需要也不能打 optional VPU 补丁（会报找不到 `/soc/video-codec@1c0e000`）。
-  7.3.10 专用 dtb 尚未上板验证；驱动侧 2026-12-22 曾用 7.4 冻结 dtb 在 7.3.10 上跑通 WiFi/BT 冒烟
+  2026-12-23 该 dtb 已在板子上启动验证通过：无 video-codec/显示节点，`addr-mgt`、WiFi 节点、LED、网络正常，uwe5622-ng 4 模块加载且 smoke 通过（dmesg 仅 panfrost -110 与树外模块 taint）
 - `7.4`：基础补丁 `patch --dry-run` 无 fuzz，编译出的 dtb 已在板上启动并跑过 uwe5622 冒烟；
   VPU 解码 H.264 / HEVC / MPEG-2 实测通过（不开 `iommu.passthrough`，GStreamer `v4l2sl*dec` 无头解码）
 - 6.18 / 7.2.13 / 7.3.10 / 7.4 四个版本的上游 `sun50i-h618-orangepi-zero3.dts` 本身完全一致
