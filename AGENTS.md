@@ -18,10 +18,10 @@
 
 | 类别 | 例子 | 谁执行 |
 |---|---|---|
-| 危险：板子实机 | 装新 dtb、改 `/boot/dtbs`、改 `/boot/extlinux/extlinux.conf`、板子 `sudo`/`reboot`、刷写 TF 卡 | 用户执行或先问 |
-| 危险：外部与不可逆 | `git push`、删除 `patches/zero3-dt.patch`/optional 补丁或冻结 dts、覆盖已发布 tag | 用户执行或先问 |
+| 危险：板子实机 | 装新 dtb/内核、改 `/boot/dtbs`、改 `/boot/extlinux/extlinux.conf`、板子 `sudo`/`reboot`、刷写 TF 卡 | 用户执行或先问 |
+| 危险：外部与不可逆 | `git push`、删除 `patches/zero3-dt.patch`/optional 补丁或冻结 dts、删除本机内核构建树、覆盖已发布 tag | 用户执行或先问 |
 | 危险：依赖与外网 | 下载内核源码、安装 dtc/cpp/工具链 | 用户执行或先问 |
-| 安全：仓库内与本地构建 | 读文件、改仓库内文档/补丁、用本机已有的 7.4 / 7.3.10 内核树编译 dtb、本地校验、本地 git commit、追加 journal、`/tmp` 临时文件并清理 | AI 可直接执行并报告 |
+| 安全：仓库内与本地构建 | 读文件、改仓库内文档/补丁、用本机已有的 7.4 / 7.3.10 内核树编译 dtb/内核、本地校验、本地 git commit、追加 journal、`/tmp` 临时文件并清理 | AI 可直接执行并报告 |
 
 ## 硬规则
 
@@ -31,7 +31,25 @@
 - 7.4 VPU 的 `iommus` 覆盖只删 `video-codec@1c0e000` 的 `iommus` 属性，不关闭 VPU 节点；不要长期改用 `mem=3G` 或全局 `iommu.passthrough=1`。
 - 不把 7.4 VPU 的 IOMMU 规避当作通用 6.18/7.2.13/7.3.10 行为；7.3.10 无该节点与 VPU 驱动，其它内核版本未验证时明确写“未验证”。
 - 结论/验证状态按 `docs/RECORDING.md` 记录；未经实机确认只写“已改，待验证”。
-- 编译 dtb 使用本机无空格内核树（7.4 / 7.3.10，具体路径以本机为准、不写死在文档里），并发取 `nproc - 2`（至少 1），留 2 个核心给其他进程。
+- 编译 dtb/内核使用本机无空格内核树（7.4 / 7.3.10，具体路径以本机为准、不写死在文档里），并发取 `nproc - 2`（至少 1），留 2 个核心给其他进程；编译/测试后确认没有后台残留进程，中断后先清理再继续。
+- 内核源码树与构建目录放本机无空格缓存路径（路径不写死在文档里），体积大，不进本仓库。
+
+## 重负载编译与 systemd-oomd
+
+- 本机 systemd-oomd 给用户 slice（`app.slice` 等，drop-in `10-oomd-per-slice-defaults.conf`）配了 `ManagedOOMMemoryPressure=kill` / 80%。内核、模块等重负载编译若挂在 `user@1000.service/app.slice/...` 下，内存压力持续超阈值会被连进程树杀掉（曾中断内核编译并影响桌面）。
+- `nohup` / `setsid` / `tmux` / `systemd-run --user` / `at` / `cron` 都不解决（仍在受监控的用户 slice，或落在同样有 80% kill 规则的 `system.slice`）。
+- 无 sudo 做法：在 `user@1000.service` 下直接建直属子 cgroup（父级 `ManagedOOMMemoryPressure=auto`，不在受监控 slice 内），用外层 shell 把编译命令放进子 shell 再迁入执行，结束后由外层 `rmdir`：
+
+```sh
+cg=/sys/fs/cgroup/user.slice/user-$(id -u).slice/user@$(id -u).service/build.$$
+mkdir "$cg"
+bash -c 'echo $$ > "$1/cgroup.procs"; shift; exec "$@"' _ "$cg" \
+  make -C <内核树绝对路径> ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- -j$(( $(nproc) - 2 ))
+rmdir "$cg" 2>/dev/null || true
+```
+
+- 不要在已经迁入的 shell 内 `rmdir`（自身还在 cgroup 里会失败）；中断后手动清理残留的空 `build.*` cgroup。
+- 不要建在 `app.slice` / `background.slice` / `session.slice` 里；不需要 sudo，也不要关闭或改 oomd 配置。
 
 ## 常见坑
 
