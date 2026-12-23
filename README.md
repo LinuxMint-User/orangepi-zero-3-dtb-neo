@@ -4,7 +4,7 @@
 >
 > 工作规则见 [`AGENTS.md`](AGENTS.md)；文档索引见 [`docs/README.md`](docs/README.md)；现行状态见 [`docs/STATUS.md`](docs/STATUS.md)。
 
-Orange Pi Zero 3（Allwinner H618）板级设备树。
+Orange Pi Zero 3（Allwinner H618）板级设备树，面向主线内核 6.18 / 7.2.13 / 7.3.10 / 7.4。
 
 ## 文件
 
@@ -19,7 +19,7 @@ Orange Pi Zero 3（Allwinner H618）板级设备树。
 
 ## 适用内核
 
-- 实测（编译后在板上跑过冒烟）：`6.18.0`、`7.2.13`、`7.4`
+- 实测（编译后在板上跑过冒烟并实机启动）：`6.18.0`、`7.2.13`、`7.3.10`（LTS，基础补丁 dtb）、`7.4`
 - `7.3.10`（LTS）：上游 `sun50i-h618-orangepi-zero3.dts` 与上面三个版本完全一致；`sun50i-h616.dtsi` 相对 7.4 仅少 `video-codec@1c0e000` 节点。
   基础补丁 `patch --dry-run` 无 fuzz，编译 dtb 成功（md5 `3e95ea67a2c6d553b97b54b070b91f32`，不含 VPU 节点）；
   7.3.10 没有 H616 VPU 节点/驱动，不需要也不能打 optional VPU 补丁（会报找不到 `/soc/video-codec@1c0e000`）。
